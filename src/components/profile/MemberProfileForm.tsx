@@ -72,6 +72,7 @@ import {
 
 import { GenderSelect } from './GenderSelect';
 import DeleteAccount from '../edit/DeleteAccount';
+import ProfileCompletion from './completion/ProfileCompletion';
 
 type Props = {
 	member?: Member;
@@ -195,6 +196,11 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 		defaultValues,
 	});
 
+console.log('formState:', {
+  isDirty: form.formState.isDirty,
+  isValid: form.formState.isValid,
+});
+
 	const [isPending, startTransition] = useTransition();
 
 	const isLoading = form.formState.isSubmitting || isPending;
@@ -258,6 +264,12 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 
 	return (
 		<>
+			{mode === 'edit' && member && (
+				<div className='w-full max-w-3xl mx-auto mb-6'>
+					<ProfileCompletion member={member} />
+				</div>
+			)}
+
 			<Card
 				className='
 				w-full max-w-3xl mx-auto
