@@ -196,10 +196,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 		defaultValues,
 	});
 
-console.log('formState:', {
-  isDirty: form.formState.isDirty,
-  isValid: form.formState.isValid,
-});
+	const { isDirty, isValid } = form.formState;
 
 	const [isPending, startTransition] = useTransition();
 
@@ -1112,11 +1109,7 @@ console.log('formState:', {
 						<div className='flex justify-center lg:justify-end'>
 							<Button
 								type='submit'
-								disabled={
-									!form.formState.isDirty ||
-									!form.formState.isValid ||
-									isLoading
-								}
+								disabled={!isDirty || !isValid || isLoading}
 								className='w-full lg:w-auto lg:min-w-32'
 							>
 								{isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
