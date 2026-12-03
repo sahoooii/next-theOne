@@ -72,6 +72,7 @@ import {
 
 import { GenderSelect } from './GenderSelect';
 import DeleteAccount from '../edit/DeleteAccount';
+import ProfileCompletion from './completion/ProfileCompletion';
 
 type Props = {
 	member?: Member;
@@ -195,6 +196,8 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 		defaultValues,
 	});
 
+	const { isDirty, isValid } = form.formState;
+
 	const [isPending, startTransition] = useTransition();
 
 	const isLoading = form.formState.isSubmitting || isPending;
@@ -258,6 +261,12 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 
 	return (
 		<>
+			{mode === 'edit' && member && (
+				<div className='w-full max-w-3xl mx-auto mb-6'>
+					<ProfileCompletion member={member} />
+				</div>
+			)}
+
 			<Card
 				className='
 				w-full max-w-3xl mx-auto
@@ -1097,11 +1106,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 						<div className='flex justify-center lg:justify-end'>
 							<Button
 								type='submit'
-								disabled={
-									!form.formState.isDirty ||
-									!form.formState.isValid ||
-									isLoading
-								}
+								disabled={!isDirty || !isValid || isLoading}
 								className='w-full lg:w-auto lg:min-w-32'
 							>
 								{isLoading && <Loader2 className='mr-2 h-4 w-4 animate-spin' />}
