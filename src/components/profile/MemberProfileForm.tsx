@@ -73,6 +73,7 @@ import {
 import { GenderSelect } from './GenderSelect';
 import DeleteAccount from '../edit/DeleteAccount';
 import ProfileCompletion from './completion/ProfileCompletion';
+import AboutYouCompletionMessage from './completion/AboutYouCompletionMessage';
 
 type Props = {
 	member?: Member;
@@ -263,7 +264,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 		<>
 			{mode === 'edit' && member && (
 				<div className='w-full max-w-3xl mx-auto mb-6'>
-					<ProfileCompletion member={member} />
+					<ProfileCompletion
+						member={member}
+						description={form.watch('description') ?? ''}
+					/>
 				</div>
 			)}
 
@@ -1088,21 +1092,32 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 						<FormField
 							control={form.control}
 							name='description'
-							render={({ field }) => (
-								<FormItem>
-									<FormLabel className='text-xs text-gray-400'>
-										About You
-									</FormLabel>
-									<FormControl>
-										<Textarea
-											placeholder='Tell people about yourself'
-											className='min-h-[140px] resize-none bg-white/50 border-black/10'
-											{...field}
+							render={({ field }) => {
+								const descriptionLength = (field.value ?? '').trim().length;
+								const remainingCharacters = Math.max(0, 50 - descriptionLength);
+
+								return (
+									<FormItem>
+										<FormLabel className='text-xs text-gray-400'>
+											About Me
+										</FormLabel>
+										<FormControl>
+											<Textarea
+												placeholder='Tell people about yourself'
+												className='min-h-[140px] resize-none bg-white/50 border-black/10'
+												{...field}
+											/>
+										</FormControl>
+
+										<AboutYouCompletionMessage
+											remainingCharacters={remainingCharacters}
+											descriptionLength={descriptionLength}
 										/>
-									</FormControl>
-									<FormMessage className='text-sm text-red-400' />
-								</FormItem>
-							)}
+
+										<FormMessage className='text-sm text-red-400' />
+									</FormItem>
+								);
+							}}
 						/>
 
 						{/* Submit */}

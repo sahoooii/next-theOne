@@ -3,13 +3,21 @@ import { Member } from '@prisma/client';
 import { calculateProfileCompletion } from '@/lib/profile/profileCompletion';
 import CompletionProgress from './CompletionProgress';
 import AdditionalInformation from './AdditionalInformation';
+import AboutYouCompletionMessage from './AboutYouCompletionMessage';
 
 type Props = {
 	member: Member;
+	description: string;
 };
 
-const ProfileCompletion = ({ member }: Props) => {
-	const completion = calculateProfileCompletion(member);
+const ProfileCompletion = ({ member, description }: Props) => {
+	const completion = calculateProfileCompletion({
+		...member,
+		description,
+	});
+
+	const descriptionLength = description.trim().length;
+	const remainingCharacters = Math.max(0, 50 - descriptionLength);
 
 	return (
 		<div className='w-full rounded-lg border bg-white p-6 shadow-sm'>
@@ -27,6 +35,12 @@ const ProfileCompletion = ({ member }: Props) => {
 				totalCount={completion.totalCount}
 			/>
 
+			<div className='mt-4'>
+				<AboutYouCompletionMessage
+					remainingCharacters={remainingCharacters}
+					descriptionLength={descriptionLength}
+				/>
+			</div>
 			<div className='my-6 border-t' />
 
 			<AdditionalInformation member={member} />
