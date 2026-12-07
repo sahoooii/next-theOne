@@ -4,13 +4,15 @@ import { calculateProfileCompletion } from '@/lib/profile/profileCompletion';
 import CompletionProgress from './CompletionProgress';
 import AdditionalInformation from './AdditionalInformation';
 import AboutYouCompletionMessage from './AboutYouCompletionMessage';
+import { AdditionalInformationValues } from '@/lib/profile/profileCompletion';
 
 type Props = {
 	member: Member;
 	description: string;
+	additionalInformation: AdditionalInformationValues;
 };
 
-const ProfileCompletion = ({ member, description }: Props) => {
+const ProfileCompletion = ({ member, description, additionalInformation }: Props) => {
 	const completion = calculateProfileCompletion({
 		...member,
 		description,
@@ -43,7 +45,7 @@ const ProfileCompletion = ({ member, description }: Props) => {
 			</div>
 			<div className='my-6 border-t' />
 
-			<AdditionalInformation member={member} />
+			<AdditionalInformation values={additionalInformation} />
 		</div>
 	);
 };
