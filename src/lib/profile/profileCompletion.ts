@@ -111,7 +111,7 @@ export const calculateAdditionalInformation = (
 		{
 			key: 'height',
 			label: 'Height',
-			completed: member.height !== null,
+			completed: member.height != null,
 		},
 		{
 			key: 'languages',
@@ -126,17 +126,17 @@ export const calculateAdditionalInformation = (
 		{
 			key: 'hasKids',
 			label: 'Has Kids',
-			completed: member.hasKids !== null,
+			completed: member.hasKids != null,
 		},
 		{
 			key: 'wantsKids',
 			label: 'Wants Kids',
-			completed: member.wantsKids !== null,
+			completed: member.wantsKids != null,
 		},
 		{
 			key: 'maritalStatus',
 			label: 'Marital Status',
-			completed: member.maritalStatus !== null,
+			completed: member.maritalStatus != null,
 		},
 		{
 			key: 'interests',
