@@ -20,7 +20,6 @@ const Layout = async ({ children }: { children: ReactNode }) => {
 		{ name: 'Photos', href: `${basePath}/photos` },
 	];
 
-	// Add update
 	return (
 		<>
 			<BreadCrumb name={member.name} link='/' title='Home' />

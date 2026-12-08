@@ -52,7 +52,7 @@ const MemberPhotos = ({ photos, editing, mainImageUrl }: Props) => {
 					<p className='text-gray-700'>
 						Photos help others get a better sense of who you are.
 						<br />
-						Upload at least one photo to complete your profile.
+						Add at least 3 photos to help others get to know you better.
 					</p>
 				</Card>
 			)}
