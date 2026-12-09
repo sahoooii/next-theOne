@@ -3,13 +3,15 @@
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
+
+import { Member } from '@prisma/client';
+
 import { format } from 'date-fns';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { showToast } from '@/lib/toast';
+
 import { Check } from 'lucide-react';
 import { Loader2 } from 'lucide-react';
-
-import { Member } from '@prisma/client';
 
 import {
 	MemberCreateSchema,
@@ -73,7 +75,7 @@ import {
 import { GenderSelect } from './GenderSelect';
 import DeleteAccount from '../edit/DeleteAccount';
 import ProfileCompletion from './completion/ProfileCompletion';
-import AboutYouCompletionMessage from './completion/AboutYouCompletionMessage';
+import AboutMeCompletionMessage from './completion/AboutMeCompletionMessage';
 
 type Props = {
 	member?: Member;
@@ -199,6 +201,13 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 
 	const { isDirty, isValid } = form.formState;
 
+	const watchedValues = form.watch();
+
+	const editValues =
+		mode === 'edit' ? (watchedValues as MemberEditSchema) : undefined;
+
+	const additionalInformation = editValues;
+
 	const [isPending, startTransition] = useTransition();
 
 	const isLoading = form.formState.isSubmitting || isPending;
@@ -265,8 +274,22 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 			{mode === 'edit' && member && (
 				<div className='w-full max-w-3xl mx-auto mb-6'>
 					<ProfileCompletion
-						member={member}
-						description={form.watch('description') ?? ''}
+						member={{
+							...member,
+							name: editValues?.name ?? member.name,
+							city: editValues?.city ?? member.city,
+							country: editValues?.country ?? member.country,
+						}}
+						description={watchedValues.description ?? ''}
+						additionalInformation={{
+							height: additionalInformation?.height,
+							languages: additionalInformation?.languages,
+							relationshipGoals: additionalInformation?.relationshipGoals,
+							hasKids: additionalInformation?.hasKids,
+							wantsKids: additionalInformation?.wantsKids,
+							maritalStatus: additionalInformation?.maritalStatus,
+							interests: additionalInformation?.interests,
+						}}
 					/>
 				</div>
 			)}
@@ -296,7 +319,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='name'
 									render={({ field }) => (
-										<FormItem>
+										<FormItem id='name'>
 											<FormLabel className='text-xs text-gray-400'>
 												Name
 											</FormLabel>
@@ -319,7 +342,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='dateOfBirth'
 									render={({ field }) => (
-										<FormItem>
+										<FormItem id='dateOfBirth'>
 											<FormLabel className='text-xs text-gray-400'>
 												Date of Birth
 											</FormLabel>
@@ -418,7 +441,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									name='height'
 									render={({ field }) => {
 										return (
-											<FormItem>
+											<FormItem id='height' className='scroll-mt-24'>
 												<div className='flex items-center justify-between'>
 													<FormLabel className='text-xs text-gray-400'>
 														Height
@@ -610,7 +633,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 										const selectedLanguages = field.value ?? [];
 
 										return (
-											<FormItem>
+											<FormItem id='languages' className='scroll-mt-24'>
 												<FormLabel className='text-xs text-gray-400'>
 													Languages
 												</FormLabel>
@@ -810,7 +833,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 										const selectedGoals = field.value ?? [];
 
 										return (
-											<FormItem className='md:col-span-2'>
+											<FormItem
+												id='relationshipGoals'
+												className='md:col-span-2 scroll-mt-24'
+											>
 												<FormLabel className='text-xs text-gray-400'>
 													Relationship Goals
 													<span className='ml-2'>Select up to 2</span>
@@ -872,7 +898,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='maritalStatus'
 									render={({ field }) => (
-										<FormItem className='md:col-span-2'>
+										<FormItem
+											id='maritalStatus'
+											className='md:col-span-2 scroll-mt-24'
+										>
 											<FormLabel className='text-xs text-gray-400'>
 												Marital Status
 											</FormLabel>
@@ -918,7 +947,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='wantsKids'
 									render={({ field }) => (
-										<FormItem className='md:col-span-2'>
+										<FormItem
+											id='wantsKids'
+											className='md:col-span-2 scroll-mt-24'
+										>
 											<FormLabel className='text-xs text-gray-400'>
 												Wants Kids
 											</FormLabel>
@@ -964,7 +996,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='hasKids'
 									render={({ field }) => (
-										<FormItem className='md:col-span-2'>
+										<FormItem
+											id='hasKids'
+											className='md:col-span-2 scroll-mt-24'
+										>
 											<FormLabel className='text-xs text-gray-400'>
 												Do you have children?
 											</FormLabel>
@@ -1009,7 +1044,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 										const selectedInterests = field.value ?? [];
 
 										return (
-											<FormItem className='md:col-span-2'>
+											<FormItem
+												id='interests'
+												className='md:col-span-2 scroll-mt-24'
+											>
 												<div className='flex items-center justify-between'>
 													<FormLabel className='text-xs text-gray-400'>
 														Interests
@@ -1083,6 +1121,101 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									}}
 								/>
 							)}
+
+							{/* Editable - City */}
+							<FormField
+								control={form.control}
+								name='city'
+								render={({ field }) => (
+									<FormItem id='location'>
+										<FormLabel className='text-xs text-gray-400'>
+											City
+										</FormLabel>
+										<FormControl>
+											<Input
+												className='bg-white/50 border-black/10'
+												placeholder='City'
+												{...field}
+											/>
+										</FormControl>
+										<FormMessage className='text-sm text-red-400' />
+									</FormItem>
+								)}
+							/>
+
+							{/* Editable - Country */}
+							<FormField
+								control={form.control}
+								name='country'
+								render={({ field }) => (
+									<FormItem>
+										<FormLabel className='text-xs text-gray-400'>
+											Country
+										</FormLabel>
+
+										<Popover
+											open={countriesOpen}
+											onOpenChange={setCountriesOpen}
+										>
+											<PopoverTrigger asChild>
+												<FormControl>
+													<Button
+														variant='outline'
+														className={cn(
+															'w-full justify-between bg-white/50 border-black/10',
+															!field.value && 'text-gray-400',
+														)}
+													>
+														{field.value
+															? countryOptions.find(
+																	(country) => country.label === field.value,
+																)?.label
+															: 'Select your country'}
+													</Button>
+												</FormControl>
+											</PopoverTrigger>
+
+											<PopoverContent className='p-0 bg-white border-black/10'>
+												<Command>
+													<CommandInput placeholder='Search country...' />
+
+													<CommandList>
+														<CommandEmpty>No country found.</CommandEmpty>
+
+														<CommandGroup>
+															{countryOptions.map((country) => (
+																<CommandItem
+																	key={country.value}
+																	value={country.label}
+																	onSelect={() => {
+																		form.setValue('country', country.label, {
+																			shouldDirty: true,
+																			shouldTouch: true,
+																			shouldValidate: true,
+																		});
+																		setCountriesOpen(false);
+																	}}
+																>
+																	<Check
+																		className={cn(
+																			'mr-2 h-4 w-4',
+																			field.value === country.label
+																				? 'opacity-100'
+																				: 'opacity-0',
+																		)}
+																	/>
+																	{country.label}
+																</CommandItem>
+															))}
+														</CommandGroup>
+													</CommandList>
+												</Command>
+											</PopoverContent>
+										</Popover>
+										<FormMessage className='text-sm text-red-400' />
+									</FormItem>
+								)}
+							/>
 						</div>
 
 						{/* Editable - Description */}
@@ -1094,7 +1227,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 								const remainingCharacters = Math.max(0, 50 - descriptionLength);
 
 								return (
-									<FormItem>
+									<FormItem id='description'>
 										<FormLabel className='text-xs text-gray-400'>
 											About Me
 										</FormLabel>
@@ -1106,7 +1239,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 											/>
 										</FormControl>
 
-										<AboutYouCompletionMessage
+										<AboutMeCompletionMessage
 											remainingCharacters={remainingCharacters}
 											descriptionLength={descriptionLength}
 										/>

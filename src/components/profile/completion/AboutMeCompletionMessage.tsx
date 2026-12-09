@@ -1,11 +1,9 @@
-import { FaCheck } from 'react-icons/fa';
-
 type Props = {
 	remainingCharacters: number;
 	descriptionLength: number;
 };
 
-const AboutYouCompletionMessage = ({
+const AboutMeCompletionMessage = ({
 	remainingCharacters,
 	descriptionLength,
 }: Props) => {
@@ -25,12 +23,13 @@ const AboutYouCompletionMessage = ({
 					</p>
 				)
 			) : (
-				<p className='text-green-600 flex items-center gap-2'>
-					About Me Completed <FaCheck className='w-4 h-4' />
-				</p>
+				// <p className='text-green-600 flex items-center gap-2'>
+				// 	About Me Completed <FaCheck className='w-4 h-4' />
+				// </p>
+				<></>
 			)}
 		</div>
 	);
 };
 
-export default AboutYouCompletionMessage;
+export default AboutMeCompletionMessage;

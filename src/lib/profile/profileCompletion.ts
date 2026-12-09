@@ -93,45 +93,55 @@ export const calculateProfileCompletion = (
 	};
 };
 
+export type AdditionalInformationValues = {
+	height: number | null | undefined;
+	languages: string[] | undefined;
+	relationshipGoals: Member['relationshipGoals'] | undefined;
+	hasKids: boolean | null | undefined;
+	wantsKids: Member['wantsKids'] | null | undefined;
+	maritalStatus: Member['maritalStatus'] | null | undefined;
+	interests: string[] | undefined;
+};
+
 // Additional information completion
 export const calculateAdditionalInformation = (
-	member: ProfileCompletionMember,
+	member: AdditionalInformationValues,
 ): CompletionResult => {
 	const items: CompletionItem[] = [
 		{
 			key: 'height',
 			label: 'Height',
-			completed: member.height !== null,
+			completed: member.height != null,
 		},
 		{
 			key: 'languages',
 			label: 'Languages',
-			completed: member.languages.length > 0,
+			completed: (member.languages ?? []).length > 0,
 		},
 		{
 			key: 'relationshipGoals',
 			label: 'Relationship Goals',
-			completed: member.relationshipGoals.length > 0,
+			completed: (member.relationshipGoals ?? []).length > 0,
 		},
 		{
 			key: 'hasKids',
 			label: 'Has Kids',
-			completed: member.hasKids !== null,
+			completed: member.hasKids != null,
 		},
 		{
 			key: 'wantsKids',
 			label: 'Wants Kids',
-			completed: member.wantsKids !== null,
+			completed: member.wantsKids != null,
 		},
 		{
 			key: 'maritalStatus',
 			label: 'Marital Status',
-			completed: member.maritalStatus !== null,
+			completed: member.maritalStatus != null,
 		},
 		{
 			key: 'interests',
 			label: 'Interests',
-			completed: member.interests.length > 0,
+			completed: (member.interests ?? []).length > 0,
 		},
 	];
 
