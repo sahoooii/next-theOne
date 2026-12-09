@@ -75,7 +75,7 @@ import {
 import { GenderSelect } from './GenderSelect';
 import DeleteAccount from '../edit/DeleteAccount';
 import ProfileCompletion from './completion/ProfileCompletion';
-import AboutYouCompletionMessage from './completion/AboutYouCompletionMessage';
+import AboutMeCompletionMessage from './completion/AboutMeCompletionMessage';
 
 type Props = {
 	member?: Member;
@@ -203,8 +203,10 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 
 	const watchedValues = form.watch();
 
-	const additionalInformation =
+	const editValues =
 		mode === 'edit' ? (watchedValues as MemberEditSchema) : undefined;
+
+	const additionalInformation = editValues;
 
 	const [isPending, startTransition] = useTransition();
 
@@ -272,7 +274,12 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 			{mode === 'edit' && member && (
 				<div className='w-full max-w-3xl mx-auto mb-6'>
 					<ProfileCompletion
-						member={member}
+						member={{
+							...member,
+							name: editValues?.name ?? member.name,
+							city: editValues?.city ?? member.city,
+							country: editValues?.country ?? member.country,
+						}}
 						description={watchedValues.description ?? ''}
 						additionalInformation={{
 							height: additionalInformation?.height,
@@ -312,7 +319,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='name'
 									render={({ field }) => (
-										<FormItem>
+										<FormItem id='name'>
 											<FormLabel className='text-xs text-gray-400'>
 												Name
 											</FormLabel>
@@ -335,7 +342,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 									control={form.control}
 									name='dateOfBirth'
 									render={({ field }) => (
-										<FormItem>
+										<FormItem id='dateOfBirth'>
 											<FormLabel className='text-xs text-gray-400'>
 												Date of Birth
 											</FormLabel>
@@ -1028,7 +1035,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 								control={form.control}
 								name='city'
 								render={({ field }) => (
-									<FormItem>
+									<FormItem id='location'>
 										<FormLabel className='text-xs text-gray-400'>
 											City
 										</FormLabel>
@@ -1128,7 +1135,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 								const remainingCharacters = Math.max(0, 50 - descriptionLength);
 
 								return (
-									<FormItem>
+									<FormItem id='description'>
 										<FormLabel className='text-xs text-gray-400'>
 											About Me
 										</FormLabel>
@@ -1140,7 +1147,7 @@ const MemberProfileForm = ({ member, mode }: Props) => {
 											/>
 										</FormControl>
 
-										<AboutYouCompletionMessage
+										<AboutMeCompletionMessage
 											remainingCharacters={remainingCharacters}
 											descriptionLength={descriptionLength}
 										/>

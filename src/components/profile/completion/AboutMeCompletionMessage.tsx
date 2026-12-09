@@ -3,7 +3,7 @@ type Props = {
 	descriptionLength: number;
 };
 
-const AboutYouCompletionMessage = ({
+const AboutMeCompletionMessage = ({
 	remainingCharacters,
 	descriptionLength,
 }: Props) => {
@@ -32,4 +32,4 @@ const AboutYouCompletionMessage = ({
 	);
 };
 
-export default AboutYouCompletionMessage;
+export default AboutMeCompletionMessage;
