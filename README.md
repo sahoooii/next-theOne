@@ -22,8 +22,6 @@ Build a Full-Stack Real-Time Dating App with Next.js 14+ & TypeScript
 ![Zod](https://img.shields.io/badge/Zod-3E67B1?style=for-the-badge&logo=zod&logoColor=white)
 ![Resend](https://img.shields.io/badge/Resend-000?style=for-the-badge&logo=resend&logoColor=white)
 
-etc...
-
 ## Link
 
 [💍 The One](https://next-the-one.vercel.app/)
@@ -68,11 +66,12 @@ The name "The One" reflects the product's core philosophy: instead of burning th
 
 **that one person you genuinely want to know.**
 
-## 🚀 Recent Updates
+## 🚀 Recent Updates - v2
 
-### v2 — Authentication Expansion (October 2026)
+### Authentication Expansion (認証機能の拡張) - October 2026
 
-The One v2 focuses on expanding the authentication system beyond the initial email/password flow.
+The One v2 focuses on expanding the authentication system beyond the initial email/password flow.<br />
+従来のメールアドレス・パスワード認証に加え、Google OAuthや安全なパスワードリセット機能を実装。
 
 - Google OAuth
 - Automatic Account Linking
@@ -82,6 +81,16 @@ The One v2 focuses on expanding the authentication system beyond the initial ema
 - User enumeration prevention
 - Transactional password updates
 - Server / Client responsibility separation
+
+### Profile Expansion & Completion (プロフィール情報の拡張と入力進捗管理) - December 2026
+
+- Expanded profile attributes for richer user profiles
+- Structured profile attributes (height, languages, interests, relationship goals, family information, and marital status)
+- Profile completion tracking across Basic Information, Additional Information, and Photos
+- Weighted Basic Information completion
+- Real-time completion updates and guidance
+- Missing-field guidance with automatic scrolling
+- Profile data foundation for future advanced member search
 
 ## Features
 
@@ -96,7 +105,11 @@ The One v2 focuses on expanding the authentication system beyond the initial ema
 - 🆕 **Resend** によるパスワードリセット・変更確認メール
 - **bcryptjs** によるパスワードのハッシュ化
 - 性別・希望する相手の性別・居住地・自己紹介・プロフィール写真を含む、プロフィール登録機能一式
-- **Cloudinary** と連携したプロフィール画像のアップロード・削除フロー
+- プロフィール情報の拡張（身長、使用言語、興味・関心、希望する関係性、子どもの有無・希望、婚姻状況）
+- **Cloudinary** と連携したプロフィール写真のアップロード・削除
+- 🆕 プロフィール完成度の可視化（基本情報・追加情報・写真の3カテゴリ）
+- 🆕 入力状況に応じたリアルタイムの進捗更新
+- 🆕 未入力項目の表示と該当フォームへの自動スクロール
 - プロフィールの完成状態に応じたアクセス制御
 
 ### 👥 Members & マッチング
@@ -140,6 +153,12 @@ The One v2 focuses on expanding the authentication system beyond the initial ema
 - 🆕 Password reset and password change confirmation emails via **Resend**
 - Complete profile registration including gender, preferred gender, location, bio, and profile photos
 - Profile image upload and deletion flow integrated with **Cloudinary**
+- 🆕 Expanded profile attributes
+  - Height, languages, interests, relationship goals, family information, and marital status
+- 🆕 Profile completion tracking
+  - Completion progress across Basic Information, Additional Information, and Photos
+  - Real-time progress updates based on form input
+  - Missing-field guidance with automatic scrolling to the relevant form fields
 - Access control based on profile completion status
 
 ### 👥 Member Discovery & Matching
@@ -340,7 +359,6 @@ Secure Token Generation
 
 - `randomBytes(32)` で暗号学的に安全なReset Tokenを生成し、Raw TokenはDatabaseに保存せずSHA-256でHash化して保存
 - Tokenには有効期限を設定し、使用済みTokenには`usedAt`を記録して再利用を防止
-- Reset Tokenに有効期限を設定し、使用済みTokenは再利用できないように管理
 - 登録されていないemailに対しても同一のレスポンスを返し、ユーザーアカウントの存在を推測されないように制御
 - Google OAuthのみで作成されたUserにはPassword Reset Tokenを発行せず、OAuth認証とPassword認証を意図せず混在させない
 - Password更新とTokenの使用済み処理をPrisma Transactionで実行し、両方の処理が成功した場合のみ変更を確定
@@ -362,6 +380,36 @@ Secure Token Generation
 - Profile更新時の画像差し替え・削除処理
 - Member削除時にCloudinary上の関連画像も削除
 - DB上のプロフィールデータと外部ストレージの画像を連携して管理
+
+### 🆕 Extended Profile Data Model
+
+将来的なMember Searchやプロフィールの詳細な比較を見据え、プロフィール情報を拡張し、構造化されたデータとして管理。
+
+- Prisma Schemaにプロフィール項目を追加し、身長、使用言語、希望する関係性、興味・関心、子どもの有無・希望、婚姻状況などを管理
+- 身長は `Decimal(4,1)` で管理し、cm / ft・in の入力・表示に対応。Databaseではcmに統一して保存
+- Boolean型の項目では、`true` / `false` の両方を有効な回答として扱い、未回答を表す `null`（フォーム上では `undefined` の場合もある）と区別
+- 配列型の項目（languages、relationshipGoals、interests）を利用し、複数の選択肢を登録できるデータ構造を実装
+- 今後のAdvanced Member SearchやFilteringに活用できるプロフィールデータの基盤を構築
+
+### 🆕 Profile Completion Calculation
+
+プロフィールの入力状況を3つのカテゴリに分け、それぞれ独立して完成度を計算する仕組みを実装。
+
+- **Basic Information**：6項目を対象に、項目ごとの重要度に応じた重み付けで完成度を計算
+- **Additional Information**：身長、使用言語、希望する関係性、子どもの有無・希望、婚姻状況、興味・関心の7項目を均等に評価
+- **Photos**：メイン写真を含む最大3枚の写真を基準に完成度を計算
+- Boolean型の `false` も回答済みとして正しく評価し、未回答の `null` と区別
+- About Meは50文字以上を完成条件とし、入力文字数に応じて完成状態を判定
+
+### 🆕 Real-time Profile Completion Guidance
+
+フォームの入力状態とプロフィール完成度を連動させ、ユーザーが不足している情報を把握・入力しやすい仕組みを実装。
+
+- React Hook Formでフォームの入力値を監視し、入力・変更に応じて完成度をリアルタイムに更新
+- 未入力項目を動的に表示し、プロフィールの完成に必要な情報を明確化
+- 未入力項目をクリックすると、対応するフォームフィールドまで自動スクロール
+- 共通のスクロール処理をUtilityとして切り出し、複数のフォーム項目から再利用できる構成を採用
+- 写真の未登録項目から専用の写真管理ページへ移動できるようにし、カテゴリごとの入力導線を整備
 
 **(EN)**
 
@@ -458,7 +506,7 @@ Like, Match, and Messaging features share the same overall data flow while keepi
 
 ### 🔐 Authentication & Route Protection
 
-- Handles authentication and JWT-based session management with **NextAuth.js**, supporting Credentials and Google OAuth
+- Handles authentication and JWT-based session management with **Auth.js**, supporting Credentials and Google OAuth
 - Uses Middleware to control access at the route level
 - Verifies authentication state in Server Components and Server Actions to protect authenticated functionality
 - Redirects users to `/complete-profile` when their profile has not been completed
@@ -528,7 +576,7 @@ Secure Token Generation
 
 - Generates cryptographically secure reset tokens using `randomBytes(32)` and stores only their SHA-256 hashes in the database
 - Sets an expiration time for each token and records `usedAt` to prevent token reuse
-- Enforce one-hour expiration and single-use reset tokens
+- Enforces a one-hour expiration and single-use protection for reset tokens
 - Returns the same response for registered and unregistered email addresses to prevent user account enumeration
 - Does not issue password reset tokens to Google-only accounts, keeping OAuth and password-based authentication intentionally separate
 - Updates the password and marks the reset token as used within a Prisma Transaction, ensuring both operations succeed or fail together
@@ -548,7 +596,36 @@ Secure Token Generation
 - Handles image replacement and deletion when profiles are updated
 - Removes associated Cloudinary images when a member account is deleted
 - Keeps profile data in the database synchronized with externally stored images
-<br />
+
+### 🆕 Extended Profile Data Model
+
+Expanded profile attributes and introduced a structured data model to support richer user profiles and future member search and filtering capabilities.
+
+- Extended the Prisma schema with additional profile attributes, including height, languages, relationship goals, interests, family information, and marital status
+- Stored height using `Decimal(4,1)`, supporting both cm and ft/in input and display formats while keeping cm as the canonical database unit
+- Distinguished valid Boolean answers (`true` / `false`) from unanswered values (`null` in the database and potentially `undefined` in form state)
+- Used array fields (`languages`, `relationshipGoals`, and `interests`) to support multiple selections
+- Established a structured profile data foundation for future advanced member search and filtering
+
+### 🆕 Profile Completion Calculation
+
+Implemented a profile completion system that calculates progress independently across three categories.
+
+- **Basic Information**: Calculates completion based on six items, using weighted values according to their importance
+- **Additional Information**: Evaluates seven items equally, including height, languages, relationship goals, family information, marital status, and interests
+- **Photos**: Calculates completion based on a target of three profile photos, including the main photo
+- Treats `false` as a valid completed answer for Boolean fields, distinguishing it from unanswered `null` values
+- Requires at least 50 characters in the About Me section for it to count as completed
+
+### 🆕 Real-time Profile Completion Guidance
+
+Connected form input state with profile completion progress to help users identify and complete missing profile information.
+
+- Monitors form values with React Hook Form and updates completion progress in real time as users enter or modify information
+- Dynamically displays missing profile items to clarify what is needed to complete a profile
+- Allows users to click a missing item and automatically scroll to the corresponding form field
+- Extracted shared scrolling logic into a reusable utility for use across multiple form fields
+- Added a direct navigation path from the Photos completion guidance to the dedicated photo management page
 
 <br />
 
@@ -683,14 +760,21 @@ These accounts allow you to explore different matching scenarios, including oppo
 
 The Oneは現在も継続的に開発しています。
 
-現在のリリース版には、プロフィール作成、メンバー情報の閲覧、Like、マッチング、リアルタイムメッセージングまで、コアとなるユーザーフローが含まれています。
+現在のリリース版には、プロフィール作成・編集、拡張プロフィール情報の登録、プロフィール完成度の可視化、メンバー情報の閲覧、Like、マッチング、リアルタイムメッセージングまで、コアとなるユーザーフローが含まれています。
 
-プロジェクトは現在も継続的に開発しており、今後のリリースでさらなる機能追加や改善を予定しています。
+また、Google OAuth認証やセキュアなパスワードリセットに対応し、認証機能とプロフィール管理機能を拡張しました。
 
-### 予定されている改善点
+プロジェクトは現在も継続的に開発しており、今後のリリースでは検索・発見機能やユーザー体験のさらなる改善を予定しています。
 
-- ✅ Google OAuth認証 — Oct, 2026
-- ✅ パスワードリセット — Oct, 2026
+### 完了した改善・機能追加
+
+- ✅ Google OAuth認証 — October 2026
+- ✅ パスワードリセット — October 2026
+- ✅ プロフィール情報の拡張 — December 2026
+- ✅ プロフィール完成度の可視化とリアルタイム入力ガイダンス — December 2026
+
+### 今後の改善予定
+
 - 高度なメンバー検索とフィルタリング機能
 - 通知機能の拡張
 - UI/UXのさらなる改善
@@ -700,18 +784,25 @@ The Oneは現在も継続的に開発しています。
 
 The One is currently under active development.
 
-The current release includes the core user flow from profile creation and member discovery to Likes, Matches, and real-time messaging.
+The current release includes the core user flow, from profile creation and editing to expanded profile attributes, profile completion tracking, member discovery, Likes, Matches, and real-time messaging.
 
-The project is still under active development, with additional features and improvements planned for future releases.
+It also includes Google OAuth authentication and secure password reset, further expanding the authentication and profile management capabilities.
+
+The project continues to evolve, with further improvements to member discovery and the overall user experience planned for future releases.
+
+### Completed Improvements
+
+- ✅ OAuth Authentication — October 2026
+- ✅ Password Reset — October 2026
+- ✅ Profile Expansion — December 2026
+- ✅ Profile Completion Tracking and Real-time Input Guidance — December 2026
 
 ### Planned Improvements
 
-- ✅ OAuth Authentication — Oct, 2026
-- ✅ Password Reset — Oct, 2026
 - Advanced member search and filtering
 - Additional notification features
 - Further UI/UX improvements
-- Additional matching and discovery features
+- Enhanced matching and member discovery features
 
 ## 📘 Development Notes
 
@@ -754,9 +845,10 @@ Backendでは、データベースの更新後に専用のRealtime Utilityから
 The Oneでは、リアルタイム機能そのものを実装することだけを目的とするのではなく、**機能が増えても理解しやすい構造を維持できること**を意識して設計・実装しています。
 
 今回のリリースはこのアーキテクチャの初期段階であり、今後追加する検索・フィルタリングや通知機能なども、既存のリアルタイム通信の設計をベースに拡張していく予定です。
+
 <br />
 
-### 🆕 認証方式の拡張とUser Identityの設計 — Oct, 2026
+### 🆕 認証方式の拡張とUser Identityの設計 — October 2026
 
 The Oneでは、ユーザーがより柔軟にログイン方法を選択できるよう、Credentials認証に加えてGoogle OAuthを導入しました。
 
@@ -766,7 +858,7 @@ The Oneでは、ユーザーがより柔軟にログイン方法を選択でき�
 
 また、Google OAuthでは`email_verified === true`を確認し、検証済みのemailのみを認証に利用するようにしています。
 
-### 🆕 Password Resetのセキュリティ設計 — Oct, 2026
+### 🆕 Password Resetのセキュリティ設計 — October 2026
 
 OAuth導入と合わせて、Credentials認証に必要となるPassword Resetも実装しました。
 
@@ -782,9 +874,41 @@ Google OAuthのみで作成されたUserについてはPassword Resetの対象�
 
 今回の認証機能では、単にログイン方法を増やすことではなく、**認証方式が増えてもUser identityやSecurityの整合性を維持できること**を意識して設計・実装しています。
 
-**(EN)**
+### 🆕 プロフィール情報の拡張とデータ設計 — December 2026
 
-## 📘 Development Notes
+ユーザー同士がマッチングする前に相手のことをより深く知ることができるよう、プロフィール情報を拡張しました。
+
+今回の実装では、単にプロフィール項目を増やすだけでなく、**将来的なMember SearchやFilteringにも活用できるデータ構造にすること**を意識しました。
+
+身長、使用言語、希望する関係性、興味・関心、子どもの有無や希望、婚姻状況などを追加し、それぞれのデータの性質に応じて型を選択しています。
+
+例えば、LanguagesやInterestsなど複数の選択肢を登録できる項目にはArray型を採用しました。一方、子どもの有無や希望のようなBoolean型の項目では、`true`と`false`の両方を有効な回答として扱い、未回答の`null`と区別できるようにしています。
+
+また、身長については、ユーザーがcmまたはft/inで入力・表示できるようにしながら、Databaseではcmに統一して保存する設計にしました。これにより、異なる単位で入力された身長も同じ基準で管理できます。
+
+今回のプロフィール拡張では、**ユーザーにとって入力しやすいことと、アプリケーション側で一貫性のあるデータとして扱えることの両立**を重視しました。
+
+### 🆕 Profile Completionの設計とリアルタイム入力ガイダンス — December 2026
+
+プロフィールの入力状況をユーザー自身が把握し、必要な情報を追加しやすくするため、Profile Completion機能を実装しました。
+
+この機能では、プロフィールの完成度をBasic Information、Additional Information、Photosの3つのカテゴリに分け、それぞれ独立して進捗を計算する設計にしています。
+
+Basic Informationでは、すべての項目を同じ重要度で扱うのではなく、プロフィール写真や自己紹介など、ユーザーが相手を理解するうえで重要だと考える項目に高い重みを設定しました。
+
+一方、Additional Informationでは、7つの項目を均等に評価しています。また、Boolean型の項目については、`false`も有効な回答として扱い、未回答の状態と混同しないようにしました。
+
+さらに、プロフィール完成度を単に表示するだけでは、ユーザーが次に何を入力すればよいのか分からない可能性があります。
+
+そのため、未入力項目を具体的に表示し、項目をクリックすると対応するフォームフィールドまで自動的にスクロールする仕組みを実装しました。
+
+フォームの入力状態と完成度をリアルタイムに連動させることで、保存後に初めて進捗が変わるのではなく、入力中にも変化を確認できるようにしています。
+
+今回の実装では、**プロフィールの完成度を数値で示すだけでなく、ユーザーが次のアクションを迷わず実行できること**を重視しました。
+
+<br />
+
+**(EN)**
 
 ### Real-time Communication as a Core User Experience
 
@@ -823,7 +947,7 @@ The goal was not simply to add as many real-time features as possible, but to ma
 The current release represents the first stage of this architecture. Future features such as more advanced member search, filtering, and additional notification behavior can build on the existing foundation without changing the core communication model.
 <br />
 
-### 🆕 Authentication & User Identity — Oct, 2026
+### 🆕 Authentication & User Identity — October 2026
 
 The One was extended to support both Credentials and Google OAuth authentication.
 
@@ -831,7 +955,7 @@ Rather than treating each authentication method as a separate user, I used Auth.
 
 Google OAuth also requires `email_verified === true` to ensure that only verified email addresses are used for authentication.
 
-### 🆕 Secure Password Reset — Oct, 2026
+### 🆕 Secure Password Reset — October 2026
 
 A secure Password Reset flow was implemented alongside the authentication changes.
 
@@ -841,3 +965,35 @@ The flow also returns the same response for registered and unregistered emails t
 
 Resend is used for password reset and confirmation emails, with authentication and database operations kept on the server side.
 The goal was not simply to add another login method, but to maintain a consistent User identity and security model as the authentication system expanded.
+
+### 🆕 Profile Expansion and Data Model Design — December 2026
+
+The One expanded its profile attributes to help users gain a deeper understanding of each other before matching.
+
+Rather than simply adding more profile fields, the implementation focused on **building a structured data model that could also support future member search and filtering capabilities**.
+
+New attributes were introduced, including height, languages, relationship goals, interests, family information, and marital status. Each field was designed with a data type appropriate to its purpose.
+
+For example, array fields were used for attributes such as languages and interests, allowing users to select multiple options. For Boolean fields such as whether users have or want children, both `true` and `false` are treated as valid answers, while `null` represents an unanswered field.
+
+Height is another example of this approach. Users can enter and view their height in either cm or ft/in, while values are consistently stored in cm in the database. This allows height values entered using different units to be managed using a common standard.
+
+Throughout this profile expansion, the focus was on **balancing ease of use for users with data consistency and maintainability within the application**.
+
+### 🆕 Profile Completion Design and Real-time Input Guidance — December 2026
+
+Implemented Profile Completion to help users understand their profile status and identify information they still need to provide.
+
+The completion system divides profile progress into three independent categories: Basic Information, Additional Information, and Photos. Each category has its own completion calculation.
+
+For Basic Information, not all fields are treated equally. Weighted values are assigned based on the importance of each item, with greater emphasis placed on information such as profile photos and the About Me section, which help other users understand a person's profile.
+
+In contrast, the seven Additional Information fields are evaluated equally. Boolean fields are also handled carefully: `false` is treated as a valid answer rather than being confused with an unanswered value.
+
+However, simply displaying a completion percentage does not necessarily help users understand what information they should provide next.
+
+To address this, the implementation dynamically displays missing profile items and allows users to click an item to automatically scroll to its corresponding form field.
+
+Profile completion progress is also connected to the form's current input state, allowing users to see progress updates in real time rather than only after saving their changes.
+
+The goal was not simply to display a completion percentage, but to **turn profile completion into an actionable experience that helps users understand what to do next and complete their profiles more easily**.
